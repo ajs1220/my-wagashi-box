@@ -25,6 +25,10 @@
 
 # decisions
 
+## 1. how to represent social media usage visually --> i decided against using the same filling up sweets idea, because i didn't want to reward social media usage. instead, i opted for a drink visual on the side. my idea is to have it start full at the beginning of the day, and as soon as i pass my scrolling time limit for the day, the more depleted the drink gets. by the end of the day if i've passed the scroll time limit i've set for myself, my drink will be empty.
+
+## 2. how to represent time usage / wagashi forming --> i considered 3 options: the wagashi would form by component (ex. red bean ball, mochi, leaf), the wagashi would have a dotted outline that would be filled in with progress through a sliding bar, or the wagashi would reduce its opacity as time went on. i came to the conclusion that the components would force big steps to the process, and the sliding bar would be easirer to visualize.
+
 ## timer logistics:
 
 ## allow multi-tasking timers? 
