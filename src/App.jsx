@@ -8,7 +8,7 @@ const CATEGORIES = [
   { id: "exercising", name: "Exercising", wagashi: "ohagi", kind: "more"},
   { id: "chores", name: "Chores", wagashi: "monaka", kind: "more"},
   { id: "entertainment", name : "Entertainment", wagashi: "dango", kind: "more"},
-  { id: "social media", name: "Social Media", wagashi: "tea", kind: "limit"}
+  { id: "social-media", name: "Social Media", wagashi: "tea", kind: "limit"}
 ]
 
 function formatDuration(ms) {
@@ -32,9 +32,23 @@ function App() {
     const id = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)
   }, [])
+
+  function getTodayTotal(category) {
+    const startOfToday = new Date()
+    startOfToday.setHours(0, 0, 0, 0)
+
+    let total = 0
+    for (const session of sessions) {
+      if (session.category_id === category.id && session.start_time >= startOfToday.getTime()) {
+        const end = session.end_time ?? now
+        total += end - session.start_time
+      }
+    }
+    return total
+  }
   
   function handleTap(category) {
-    const running = sessions.find((session) => session.category_id === category.id && session.end_time === null)
+    const running = getRunningSession(category)
 
     if (running) {
       setSessions(sessions.map((session) => session.id === running.id ? {...session, end_time: Date.now()} : session))
@@ -54,7 +68,7 @@ function App() {
   }
 
   function isRunning(category) {
-    return sessions.some((session) => session.category_id === category.id && session.end_time === null)
+    return getRunningSession(category) !== undefined
   }
 
   return (
@@ -62,7 +76,7 @@ function App() {
       <h1>My Wagashi Box</h1>
       {CATEGORIES.map((category) => (
         <button key={category.id} onClick={() => handleTap(category)}>
-          {category.name}{isRunning(category) ? " " + formatDuration(now - getRunningSession(category).start_time) : ""} 
+          {category.name}{" "}{formatDuration(getTodayTotal(category))}{isRunning(category) ? " " + formatDuration(now - getRunningSession(category).start_time) : ""} 
         </button>
       ))}
       <pre>{JSON.stringify(sessions, null, 2)}</pre>
