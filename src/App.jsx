@@ -146,26 +146,41 @@ function App() {
     return classes.join(" ")
   }
 
+  function renderSweet(category) {
+    return (
+      <button key={category.id} className = "sweet-button" onClick={() => handleTap(category)}>
+        {getFill(category) >= 1 && category.kind === "more" ? <span className="sparkle">⭐</span> : null}
+        <div className={getSweetClass(category)}>
+          <div
+            className="fill"
+            style={{height: `${getFill(category) * 100}%`, background: category.color }}
+          />
+        </div>
+        <span className="name">{category.name}</span>
+        <span className="time">{formatDuration(getTodayTotal(category))}</span>
+        {isRunning(category) && (
+          <span className="running-time">{formatDuration(now - getRunningSession(category).start_time)}</span>
+        )}
+      </button>
+    )
+  }
+
   // visual output on app
   return (
-    <div>
+    <div className = "app">
       <h1>My Wagashi Box</h1>
-      {CATEGORIES.map((category) => (
-        <button key={category.id} className = "sweet-button" onClick={() => handleTap(category)}>
-          {getFill(category) >= 1 && category.kind === "more" ? <span className="sparkle">⭐</span> : null}
-          <div className={getSweetClass(category)}>
-            <div
-              className="fill"
-              style={{height: `${getFill(category) * 100}%`, background: category.color }}
-            />
-          </div>
-          <span>{category.name}</span>
-          <span>{" " + formatDuration(getTodayTotal(category))}</span>
-          {isRunning(category) && (
-            <span>{" " + formatDuration(now - getRunningSession(category).start_time)}</span>
-          )}
-        </button>
-      ))}
+
+    <div className="layout">
+      <div className="box">
+        {CATEGORIES.filter((c) => c.kind === "more").map((category) => renderSweet(category))}
+      </div>
+      <div className="side">
+        {CATEGORIES.filter((c) => c.kind === "limit").map((category) => renderSweet(category))}
+      </div>
+    </div>
+
+
+    <section className="plan">
       <h2>Today's Plan</h2>
       {CATEGORIES.map((category) => (
         <label key={category.id}>
@@ -177,10 +192,9 @@ function App() {
             onChange={(e) => setPlannedMinutes(category, Number(e.target.value))}
           />
           min
-          </label>
+        </label>
       ))}
-      <pre>{JSON.stringify(sessions, null, 2)}</pre>
-      <pre>{JSON.stringify(plans, null, 2)}</pre>
+      </section>
     </div>
   )
 }
