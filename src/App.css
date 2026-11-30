@@ -1,1 +1,34 @@
+.sweet {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border: 2px dashed #B59C7A;
+  border-radius: 50%;
+  overflow: hidden;
+}
 
+.fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+.sweet.running {
+  animation: glow 2s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 6px 2px rgba(233, 180, 62, 0.4); }
+  50% { box-shadow: 0 0 18px 6px rgba(233, 180, 62, 0.9); }
+}
+
+.sweet-button {
+  position: relative;
+}
+
+.sparkle {
+  position: absolute;
+  top: 0;
+  right: 0;
+}

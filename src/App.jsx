@@ -4,13 +4,13 @@ import { loadSessions, saveSessions, loadPlans, savePlans } from './storage'
 
 // activity categories (can add as needed)
 const CATEGORIES = [
-  { id: "cooking", name: "Cooking", wagashi: "sakura-mochi", kind: "more"},
-  { id: "studying", name: "Studying", wagashi: "ichigo-daifuku", kind: "more"},
-  { id: "exercising", name: "Exercising", wagashi: "ohagi", kind: "more"},
-  { id: "chores", name: "Chores", wagashi: "monaka", kind: "more"},
-  { id: "entertainment", name : "Entertainment", wagashi: "dango", kind: "more"},
-  { id: "social-media", name: "Social Media", wagashi: "tea", kind: "limit"},
-  { id: "work", name: "Work", wagashi: "nerikiri", kind: "more"}
+  { id: "cooking", name: "Cooking", wagashi: "sakura-mochi", kind: "more", color: "#F4A9C2"},
+  { id: "studying", name: "Studying", wagashi: "ichigo-daifuku", kind: "more", color: "#FD7778"},
+  { id: "exercising", name: "Exercising", wagashi: "ohagi", kind: "more", color: "#ABCDEF"},
+  { id: "chores", name: "Chores", wagashi: "monaka", kind: "more", color: "#EF46D8"},
+  { id: "entertainment", name : "Entertainment", wagashi: "dango", kind: "more", color: "#723D5A"},
+  { id: "social-media", name: "Social Media", wagashi: "tea", kind: "limit", color: "#7AAE3D"},
+  { id: "work", name: "Work", wagashi: "nerikiri", kind: "more", color: "#BED6AA"}
 ]
 
 // convert the duration of activity (ms) to readable duration
@@ -113,13 +113,32 @@ function App() {
     }
   }
 
+  // visual of sweets filling in
+  function getFill(category) {
+    const planned = getPlannedMinutes(category)
+    if (planned === 0) return 0
+    const plannedMs = planned*60000
+    return Math.min(1, getTodayTotal(category) / plannedMs)
+  }
+
   // visual output on app
   return (
     <div>
       <h1>My Wagashi Box</h1>
       {CATEGORIES.map((category) => (
-        <button key={category.id} onClick={() => handleTap(category)}>
-          {category.name}{" "}{formatDuration(getTodayTotal(category))}{isRunning(category) ? " " + formatDuration(now - getRunningSession(category).start_time) : ""} 
+        <button key={category.id} className = "sweet-button" onClick={() => handleTap(category)}>
+          {getFill(category) >= 1 && <span className="sparkle">⭐</span>}
+          <div className={isRunning(category) ? "sweet running" : "sweet"}>
+            <div
+              className="fill"
+              style={{height: `${getFill(category) * 100}%`, background: category.color }}
+            />
+          </div>
+          <span>{category.name}</span>
+          <span>{" " + formatDuration(getTodayTotal(category))}</span>
+          {isRunning(category) && (
+            <span>{" " + formatDuration(now - getRunningSession(category).start_time)}</span>
+          )}
         </button>
       ))}
       <h2>Today's Plan</h2>
