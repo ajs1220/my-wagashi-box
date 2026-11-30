@@ -116,9 +116,34 @@ function App() {
   // visual of sweets filling in
   function getFill(category) {
     const planned = getPlannedMinutes(category)
+    
+    if (category.kind === "limit") {
+      if (planned === 0) return 1 // no limit set = full cup
+      const plannedMs = planned * 60000
+      return Math.max(0, 1 - getTodayTotal(category) / plannedMs)
+    }
+
     if (planned === 0) return 0
     const plannedMs = planned*60000
     return Math.min(1, getTodayTotal(category) / plannedMs)
+  }
+
+  function getSweetClass(category) {
+    const classes = ["sweet"]
+    
+    if (category.kind === "limit") {
+      classes.push("cup")
+    }
+
+    if (isRunning(category)) {
+      classes.push("running")
+    }
+
+    if (category.kind === "limit" && getFill(category) === 0) {
+      classes.push("empty")
+    }
+
+    return classes.join(" ")
   }
 
   // visual output on app
@@ -127,8 +152,8 @@ function App() {
       <h1>My Wagashi Box</h1>
       {CATEGORIES.map((category) => (
         <button key={category.id} className = "sweet-button" onClick={() => handleTap(category)}>
-          {getFill(category) >= 1 && <span className="sparkle">⭐</span>}
-          <div className={isRunning(category) ? "sweet running" : "sweet"}>
+          {getFill(category) >= 1 && category.kind === "more" ? <span className="sparkle">⭐</span> : null}
+          <div className={getSweetClass(category)}>
             <div
               className="fill"
               style={{height: `${getFill(category) * 100}%`, background: category.color }}

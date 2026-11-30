@@ -32,3 +32,11 @@
   top: 0;
   right: 0;
 }
+
+.sweet.cup {
+  border-radius: 10px 10px 40% 40%;
+}
+
+.sweet.empty {
+  border-color: #B8412F;
+}
