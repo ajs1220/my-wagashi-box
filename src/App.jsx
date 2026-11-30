@@ -1,16 +1,19 @@
 import './App.css'
 import { useState, useEffect } from 'react'
-import { loadSessions, saveSessions } from './storage'
+import { loadSessions, saveSessions, loadPlans, savePlans } from './storage'
 
+// activity categories (can add as needed)
 const CATEGORIES = [
   { id: "cooking", name: "Cooking", wagashi: "sakura-mochi", kind: "more"},
   { id: "studying", name: "Studying", wagashi: "ichigo-daifuku", kind: "more"},
   { id: "exercising", name: "Exercising", wagashi: "ohagi", kind: "more"},
   { id: "chores", name: "Chores", wagashi: "monaka", kind: "more"},
   { id: "entertainment", name : "Entertainment", wagashi: "dango", kind: "more"},
-  { id: "social-media", name: "Social Media", wagashi: "tea", kind: "limit"}
+  { id: "social-media", name: "Social Media", wagashi: "tea", kind: "limit"},
+  { id: "work", name: "Work", wagashi: "nerikiri", kind: "more"}
 ]
 
+// convert the duration of activity (ms) to readable duration
 function formatDuration(ms) {
   ms = Math.max(0, ms)
   const convert = Math.floor(ms / 1000)
@@ -20,19 +23,36 @@ function formatDuration(ms) {
   return `${hour}:${minutes}:${seconds}`
 }
 
+// convert today's date
+function todayKey() {
+  const d = new Date()
+  const year = d.getFullYear()
+  const month = String(d.getMonth() + 1).padStart(2, "0")
+  const day = String(d.getDate()).padStart(2, "0")
+  return `${year}-${month}-${day}`
+}
+
 function App() {
   const [sessions, setSessions] = useState(() => loadSessions())
   const [now, setNow] = useState(Date.now())
+  const [plans, setPlans] = useState(() => loadPlans())
   
   useEffect(() => {
     saveSessions(sessions)
   }, [sessions])
+
+  useEffect(() => {
+    savePlans(plans)
+  }, [plans])
   
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)
   }, [])
 
+  // FUNCTIONS
+
+  // get today's total for specific category
   function getTodayTotal(category) {
     const startOfToday = new Date()
     startOfToday.setHours(0, 0, 0, 0)
@@ -71,6 +91,29 @@ function App() {
     return getRunningSession(category) !== undefined
   }
 
+  // plan minutes for each category
+  function getPlannedMinutes(category) {
+    const plan = plans.find((p) => p.category_id === category.id && p.date === todayKey())
+    return plan ? plan.expected_minutes : 0
+  }
+
+  function setPlannedMinutes(category, minutes) {
+    const existing = plans.find((p) => p.category_id === category.id && p.date === todayKey())
+
+    if (existing) {
+      setPlans(plans.map((p) => p.id === existing.id ? {...p, expected_minutes: minutes} : p))
+    } else {
+      const newPlan = {
+        id: crypto.randomUUID(),
+        category_id: category.id,
+        date: todayKey(),
+        expected_minutes: minutes
+      }
+      setPlans([...plans, newPlan])
+    }
+  }
+
+  // visual output on app
   return (
     <div>
       <h1>My Wagashi Box</h1>
@@ -79,7 +122,21 @@ function App() {
           {category.name}{" "}{formatDuration(getTodayTotal(category))}{isRunning(category) ? " " + formatDuration(now - getRunningSession(category).start_time) : ""} 
         </button>
       ))}
+      <h2>Today's Plan</h2>
+      {CATEGORIES.map((category) => (
+        <label key={category.id}>
+          {category.name}{category.kind === "limit" ? " (limit)" : ""}
+          <input
+            type="number"
+            min="0"
+            value={getPlannedMinutes(category)}
+            onChange={(e) => setPlannedMinutes(category, Number(e.target.value))}
+          />
+          min
+          </label>
+      ))}
       <pre>{JSON.stringify(sessions, null, 2)}</pre>
+      <pre>{JSON.stringify(plans, null, 2)}</pre>
     </div>
   )
 }

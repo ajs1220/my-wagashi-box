@@ -31,6 +31,8 @@
 
 ## timer logistics:
 
+## bugs encountered: stale state --> the timing of the tap and each second tick of the timer does not always line up exactly, which caused the tap to be before the start time of the session.
+
 ## allow multi-tasking timers? 
 
 ## EXAMPLE: while cooking, you're listening to a lecture (counts as cooking and studying, but wouldn't add up to 24 hours by the end of the day) 
