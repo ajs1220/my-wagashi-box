@@ -36,7 +36,10 @@ function App() {
   const [sessions, setSessions] = useState(() => loadSessions())
   const [now, setNow] = useState(Date.now())
   const [plans, setPlans] = useState(() => loadPlans())
-  
+  const [stoppingId, setStoppingId] = useState(null)
+  const [stopTime, setStopTime] = useState("")
+
+
   useEffect(() => {
     saveSessions(sessions)
   }, [sessions])
@@ -82,6 +85,27 @@ function App() {
       setSessions([...sessions, newSession])
     }
   }
+
+  function stopAt(category, timeString) {
+    const running = getRunningSession(category)
+    if (!running || timeString === "") return
+
+    const [hours, minutes] = timeString.split(":").map(Number)
+    const end = new Date()
+    end.setHours(hours, minutes, 0, 0)
+    const endMs = end.getTime()
+
+    if (end < running.start_time|| endMs > Date.now()) {
+      alert("Pick a time after this timer started and before now.")
+    return
+    }
+
+    setSessions(sessions.map((session) => session.id === running.id ? {...session, end_time: endMs } : session))
+    setStoppingId(null)
+  }
+
+
+
 
   function getRunningSession(category) {
     return sessions.find((session) => session.category_id === category.id && session.end_time === null)
@@ -148,7 +172,8 @@ function App() {
 
   function renderSweet(category) {
     return (
-      <button key={category.id} className = "sweet-button" onClick={() => handleTap(category)}>
+      <div key={category.id} className="compartment">
+      <button className = "sweet-button" onClick={() => handleTap(category)}>
         {getFill(category) >= 1 && category.kind === "more" ? <span className="sparkle">⭐</span> : null}
         <div className={getSweetClass(category)}>
           <div
@@ -162,6 +187,26 @@ function App() {
           <span className="running-time">{formatDuration(now - getRunningSession(category).start_time)}</span>
         )}
       </button>
+
+        {isRunning(category) && stoppingId !== category.id && (
+          <button
+            className="link-button"
+            onClick={() => { setStoppingId(category.id); setStopTime("") }}
+          >
+            Stopped earlier?
+          </button>
+        )}
+
+        {stoppingId === category.id && (
+          <div className="stop-form">
+            <input type="time" value={stopTime} onChange={(e) => setStopTime(e.target.value)} />
+            <button onClick={() => stopAt(category, stopTime)}>Stop</button>
+            <button onClick={() => setStoppingId(null)}>Cancel</button>
+          </div>
+            
+        )}
+
+      </div>
     )
   }
 

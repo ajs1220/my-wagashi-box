@@ -1,1 +1,17 @@
+:root {
+  --bg: #FBF8F2;
+  --paper: #FFFDF9;
+  --ink: #2B211C;
+  --muted: #75675C;
+  --line: #EDE4D7;
+  --accent: #B8412F;
+  --wood: #E8D3B0;
+  --wood-dark: #C9A97A;
+}
 
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "EB Garamond", Georgia, serif;
+}
