@@ -29,6 +29,8 @@
 
 ## 2. how to represent time usage / wagashi forming --> i considered 3 options: the wagashi would form by component (ex. red bean ball, mochi, leaf), the wagashi would have a dotted outline that would be filled in with progress through a sliding bar, or the wagashi would reduce its opacity as time went on. i came to the conclusion that the components would force big steps to the process, and the sliding bar would be easirer to visualize.
 
+## 3. forgetting to stop timers --> i added a "stopped earlier?" button for users that forgot to stop their timer, and to be able to choose the time they actually stopped the activity.
+
 ## timer logistics:
 
 ## bugs encountered: stale state --> the timing of the tap and each second tick of the timer does not always line up exactly, which caused the tap to be before the start time of the session.

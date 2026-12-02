@@ -4,13 +4,13 @@ import { loadSessions, saveSessions, loadPlans, savePlans } from './storage'
 
 // activity categories (can add as needed)
 const CATEGORIES = [
-  { id: "cooking", name: "Cooking", wagashi: "sakura-mochi", kind: "more", color: "#F4A9C2"},
-  { id: "studying", name: "Studying", wagashi: "ichigo-daifuku", kind: "more", color: "#FD7778"},
-  { id: "exercising", name: "Exercising", wagashi: "ohagi", kind: "more", color: "#ABCDEF"},
-  { id: "chores", name: "Chores", wagashi: "monaka", kind: "more", color: "#EF46D8"},
-  { id: "entertainment", name : "Entertainment", wagashi: "dango", kind: "more", color: "#723D5A"},
-  { id: "social-media", name: "Social Media", wagashi: "tea", kind: "limit", color: "#7AAE3D"},
-  { id: "work", name: "Work", wagashi: "nerikiri", kind: "more", color: "#BED6AA"}
+  { id: "cooking", name: "Cooking", wagashi: "sakura-mochi", kind: "more", color: "#F4A9C2", hasArt: false},
+  { id: "studying", name: "Studying", wagashi: "ichigo-daifuku", kind: "more", color: "#FD7778", hasArt: true},
+  { id: "exercising", name: "Exercising", wagashi: "ohagi", kind: "more", color: "#ABCDEF", hasArt: false},
+  { id: "chores", name: "Chores", wagashi: "monaka", kind: "more", color: "#EF46D8", hasArt: false},
+  { id: "entertainment", name : "Entertainment", wagashi: "dango", kind: "more", color: "#723D5A", hasArt: false},
+  { id: "social-media", name: "Social Media", wagashi: "tea", kind: "limit", color: "#7AAE3D", hasArt: false},
+  { id: "work", name: "Work", wagashi: "nerikiri", kind: "more", color: "#BED6AA", hasArt: false}
 ]
 
 // convert the duration of activity (ms) to readable duration
@@ -175,12 +175,23 @@ function App() {
       <div key={category.id} className="compartment">
       <button className = "sweet-button" onClick={() => handleTap(category)}>
         {getFill(category) >= 1 && category.kind === "more" ? <span className="sparkle">⭐</span> : null}
-        <div className={getSweetClass(category)}>
-          <div
-            className="fill"
-            style={{height: `${getFill(category) * 100}%`, background: category.color }}
-          />
-        </div>
+        {category.hasArt ? (
+          <div className={isRunning(category) ? "art running" : "art"}>
+            <img className="art-outline" src={`/wagashi/${category.wagashi}-outline.png`} alt="" />
+            <img
+              src={`/wagashi/${category.wagashi}.png`}
+              alt={category.name}
+              style={{ clipPath: `inset(${(1 - getFill(category)) * 100}% 0 0 0)` }}
+            />
+          </div>
+        ) : (
+          <div className={getSweetClass(category)}>
+            <div
+              className="fill"
+              style={{ height: `${getFill(category) * 100}%`, background: category.color }}
+            />
+          </div>
+        )}
         <span className="name">{category.name}</span>
         <span className="time">{formatDuration(getTodayTotal(category))}</span>
         {isRunning(category) && (
