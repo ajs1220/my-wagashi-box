@@ -4,10 +4,10 @@ import { loadSessions, saveSessions, loadPlans, savePlans } from './storage'
 
 // activity categories (can add as needed)
 const CATEGORIES = [
-  { id: "cooking", name: "Cooking", wagashi: "sakura-mochi", kind: "more", color: "#F4A9C2", hasArt: false},
+  { id: "cooking", name: "Cooking", wagashi: "sakura-mochi", kind: "more", color: "#F4A9C2", hasArt: true},
   { id: "studying", name: "Studying", wagashi: "ichigo-daifuku", kind: "more", color: "#FD7778", hasArt: true},
   { id: "exercising", name: "Exercising", wagashi: "ohagi", kind: "more", color: "#ABCDEF", hasArt: false},
-  { id: "chores", name: "Chores", wagashi: "monaka", kind: "more", color: "#EF46D8", hasArt: false},
+  { id: "chores", name: "Chores", wagashi: "monaka", kind: "more", color: "#D9B98C", hasArt: false},
   { id: "entertainment", name : "Entertainment", wagashi: "dango", kind: "more", color: "#723D5A", hasArt: false},
   { id: "social-media", name: "Social Media", wagashi: "tea", kind: "limit", color: "#7AAE3D", hasArt: false},
   { id: "work", name: "Work", wagashi: "nerikiri", kind: "more", color: "#BED6AA", hasArt: false}
@@ -241,16 +241,18 @@ function App() {
       {CATEGORIES.map((category) => (
         <label key={category.id}>
           {category.name}{category.kind === "limit" ? " (limit)" : ""}
-          <input
-            type="number"
-            min="0"
-            value={getPlannedMinutes(category)}
-            onChange={(e) => setPlannedMinutes(category, Number(e.target.value))}
-          />
-          min
+          <span className="plan-input">
+            <input
+              type="number"
+              min="0"
+              value={getPlannedMinutes(category)}
+              onChange={(e) => setPlannedMinutes(category, Number(e.target.value))}
+            />
+            min
+          </span>
         </label>
       ))}
-      </section>
+    </section>
     </div>
   )
 }

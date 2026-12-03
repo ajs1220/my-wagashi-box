@@ -173,3 +173,9 @@
   max-width: 500px;
   height: auto;
 }
+
+.plan-input {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
