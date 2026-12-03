@@ -224,7 +224,7 @@ function App() {
   // visual output on app
   return (
     <div className = "app">
-      <h1>My Wagashi Box</h1>
+      <h1><img src="/logo.png" alt="My 和菓子 Box" className="logo" /></h1>
 
     <div className="layout">
       <div className="box">

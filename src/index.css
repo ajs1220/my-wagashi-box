@@ -7,11 +7,15 @@
   --accent: #B8412F;
   --wood: #E8D3B0;
   --wood-dark: #C9A97A;
+  --logo-ink: #676360;
 }
 
 body {
   margin: 0;
   background: var(--bg);
-  color: var(--ink);
-  font-family: "EB Garamond", Georgia, serif;
+  color: var(--logo-ink);
+  font-family: "Barlow Semi Condensed", Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-weight: 500;
 }

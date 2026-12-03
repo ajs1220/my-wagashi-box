@@ -33,8 +33,10 @@
   background: none;
   border: none;
   font: inherit;
-  color: inherit;
+  color: var(--logo-ink);
   cursor: pointer;
+  text-transform: inherit;
+  letter-spacing: inherit;
 }
 
 .sparkle {
@@ -95,13 +97,13 @@
 
 .time {
   font-size: 14px;
-  color: var(--muted);
+  color: var(--logo-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .running-time {
   font-size: 14px;
-  color: var(--accent);
+  color: var(--logo-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -121,6 +123,7 @@
 .plan input {
   width: 70px;
   font: inherit;
+  color: var(--logo-ink);
 }
 
 .link-button {
@@ -129,7 +132,7 @@
   padding: 0 0 8px;
   font: inherit;
   font-size: 13px;
-  color: var(--muted);
+  color: var(--logo-ink);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -162,4 +165,11 @@
 
 .art.running {
   filter: drop-shadow(0 0 8px rgba(233, 180, 62, 0.9));
+}
+
+.logo {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  height: auto;
 }
