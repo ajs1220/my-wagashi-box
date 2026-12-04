@@ -39,6 +39,23 @@ function startOfDayMs(dayKey) {
   const [y, m, d] = dayKey.split("-").map(Number)
   return new Date(y, m-1, d).getTime()
 }
+
+const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+
+function getWeekDays() {
+  const start = new Date()
+  const daysSinceMonday = (start.getDay() + 6) % 7
+  start.setDate(start.getDate() - daysSinceMonday)
+
+  const days = []
+  for (let i=0; i < 7; i++) {
+    const d = new Date(start)
+    d.setDate(start.getDate() + i)
+    days.push({ key: dateKeyOf(d), label: `${DAY_NAMES[d.getDay()]}` })
+  }
+  return days
+}
+
 function App() {
   const [sessions, setSessions] = useState(() => loadSessions())
   const [now, setNow] = useState(() => Date.now())
@@ -67,7 +84,7 @@ function App() {
 
   function getTotalForDay(category, dayKey) {
     const start = startOfDayMs(dayKey)
-    const end = startOfDayMs(dateKeyOf(new Date(start + 36 * 60 *1000)))
+    const end = startOfDayMs(dateKeyOf(new Date(start + 36 * 60 * 60 *1000)))
 
     let total = 0
     for (const session of sessions) {
@@ -249,7 +266,7 @@ const plannedSweets = CATEGORIES.filter((c) => c.kind === "more" && getPlannedMi
 const completedCount = plannedSweets.filter((c) => getFill(c) >= 1).length
 const totalTracked = CATEGORIES.reduce((sum, c) => sum + getTodayTotal(c), 0)
 const unplannedSweets = CATEGORIES.filter((c) => c.kind === "more" && getPlannedMinutes(c) === 0)
-
+const weekDays = getWeekDays()
 
   // visual output on app
   return (
@@ -302,6 +319,39 @@ const unplannedSweets = CATEGORIES.filter((c) => c.kind === "more" && getPlanned
           </span>
         </label>
       ))}
+    </section>
+    <section className="shelf-section">
+      <h2>This week's shelf</h2>
+      <div className="shelf">
+        {weekDays.map((day) => {
+          const isFuture = day.key > todayKey()
+          const daySweets = CATEGORIES.filter(
+          (c) => c.kind === "more" && getPlannedMinutesForDay(c, day.key) > 0
+          )
+
+          return (
+            <div key={day.key} className="shelf-day">
+              {isFuture ? (
+                <div className="mini-box lid" />
+              ) : (
+                <div className="mini-box">
+                  {daySweets.map((c) => (
+                    <div key={c.id} className="mini-sweet">
+                      <div
+                        className="fill"
+                        style={{ height: `${getFillForDay(c, day.key) * 100}%`, background: c.color }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+              <span className={day.key === todayKey() ? "day-label today" : "day-label"}>
+                {day.label}
+              </span>
+            </div>
+          )
+        })}
+      </div>
     </section>
     </div>
   )
