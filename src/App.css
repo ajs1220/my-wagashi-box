@@ -187,6 +187,43 @@
   font-size: 14px;
 }
 
+.box-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.extras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.extras-label {
+  font-size: 13px;
+}
+
+.chip {
+  font: inherit;
+  font-size: 13px;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.chip.running {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 @media (max-width: 500px) {
   .sweet,
   .art {

@@ -224,6 +224,7 @@ function App() {
 const plannedSweets = CATEGORIES.filter((c) => c.kind === "more" && getPlannedMinutes(c) > 0)
 const completedCount = plannedSweets.filter((c) => getFill(c) >= 1).length
 const totalTracked = CATEGORIES.reduce((sum, c) => sum + getTodayTotal(c), 0)
+const unplannedSweets = CATEGORIES.filter((c) => c.kind === "more" && getPlannedMinutes(c) === 0)
 
 
   // visual output on app
@@ -235,12 +236,30 @@ const totalTracked = CATEGORIES.reduce((sum, c) => sum + getTodayTotal(c), 0)
       </p>
     <div className="layout">
       <div className="box">
-        {CATEGORIES.filter((c) => c.kind === "more").map((category) => renderSweet(category))}
+        {plannedSweets.map((category) => renderSweet(category))}
+        {plannedSweets.length === 0 && (
+          <p className="box-empty">Choose your sweets for the day!</p>
+        )}
       </div>
       <div className="side">
         {CATEGORIES.filter((c) => c.kind === "limit").map((category) => renderSweet(category))}
       </div>
     </div>
+
+    {unplannedSweets.length > 0 && (
+      <div className="extras">
+        <span className="extras-label">Not in today's box:</span>
+        {unplannedSweets.map((category) => (
+          <button
+            key={category.id}
+            className={isRunning(category) ? "chip running" : "chip"}
+            onClick={() => handleTap(category)}
+          >
+            {category.name} {formatDuration(getTodayTotal(category))}
+          </button>
+        ))}
+      </div>
+    )}
 
 
     <section className="plan">
