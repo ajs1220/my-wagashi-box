@@ -221,11 +221,18 @@ function App() {
     )
   }
 
+const plannedSweets = CATEGORIES.filter((c) => c.kind === "more" && getPlannedMinutes(c) > 0)
+const completedCount = plannedSweets.filter((c) => getFill(c) >= 1).length
+const totalTracked = CATEGORIES.reduce((sum, c) => sum + getTodayTotal(c), 0)
+
+
   // visual output on app
   return (
     <div className = "app">
       <h1><img src="/logo.png" alt="My 和菓子 Box" className="logo" /></h1>
-
+      <p className="summary">
+        {completedCount} of {plannedSweets.length} sweets complete · {formatDuration(totalTracked)} tracked today
+      </p>
     <div className="layout">
       <div className="box">
         {CATEGORIES.filter((c) => c.kind === "more").map((category) => renderSweet(category))}

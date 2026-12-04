@@ -181,3 +181,29 @@
   align-items: center;
   gap: 6px;
 }
+
+.summary {
+  margin: 0 0 16px;
+  font-size: 14px;
+}
+
+@media (max-width: 500px) {
+  .sweet,
+  .art {
+    width: 72px;
+    height: 72px;
+  }
+
+  .box {
+    padding: 10px;
+    gap: 6px;
+  }
+
+  .sweet-button {
+    padding: 6px;
+  }
+
+  .layout {
+    gap: 16px;
+  }
+}
