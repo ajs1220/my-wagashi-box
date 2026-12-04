@@ -336,12 +336,23 @@ const weekDays = getWeekDays()
               ) : (
                 <div className="mini-box">
                   {daySweets.map((c) => (
-                    <div key={c.id} className="mini-sweet">
-                      <div
-                        className="fill"
-                        style={{ height: `${getFillForDay(c, day.key) * 100}%`, background: c.color }}
+                    c.hasArt ? (
+                    <div key={c.id} className="mini-art">
+                      <img src={`/wagashi/${c.wagashi}-outline.png`} alt="" />
+                      <img
+                        src={`/wagashi/${c.wagashi}.png`}
+                        alt=""
+                        style={{ clipPath: `inset(${(1 - getFillForDay(c, day.key)) * 100}% 0 0 0)`}}
                       />
                     </div>
+                    ) : (
+                      <div key={c.id} className="mini-sweet">
+                        <div
+                          className="fill"
+                          style={{ height: `${getFillForDay(c, day.key) * 100}%`, background: c.color }}
+                        />
+                    </div> 
+                    )
                   ))}
                 </div>
               )}
