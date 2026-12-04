@@ -23,18 +23,25 @@ function formatDuration(ms) {
   return `${hour}:${minutes}:${seconds}`
 }
 
-// convert today's date
-function todayKey() {
-  const d = new Date()
+// convert given date
+function dateKeyOf(d) {
   const year = d.getFullYear()
   const month = String(d.getMonth() + 1).padStart(2, "0")
   const day = String(d.getDate()).padStart(2, "0")
   return `${year}-${month}-${day}`
 }
 
+function todayKey() {
+  return dateKeyOf(new Date())
+}
+
+function startOfDayMs(dayKey) {
+  const [y, m, d] = dayKey.split("-").map(Number)
+  return new Date(y, m-1, d).getTime()
+}
 function App() {
   const [sessions, setSessions] = useState(() => loadSessions())
-  const [now, setNow] = useState(Date.now())
+  const [now, setNow] = useState(() => Date.now())
   const [plans, setPlans] = useState(() => loadPlans())
   const [stoppingId, setStoppingId] = useState(null)
   const [stopTime, setStopTime] = useState("")
@@ -56,19 +63,26 @@ function App() {
   // FUNCTIONS
 
   // get today's total for specific category
-  function getTodayTotal(category) {
-    const startOfToday = new Date()
-    startOfToday.setHours(0, 0, 0, 0)
+
+
+  function getTotalForDay(category, dayKey) {
+    const start = startOfDayMs(dayKey)
+    const end = startOfDayMs(dateKeyOf(new Date(start + 36 * 60 *1000)))
 
     let total = 0
     for (const session of sessions) {
-      if (session.category_id === category.id && session.start_time >= startOfToday.getTime()) {
-        const end = session.end_time ?? now
-        total += end - session.start_time
+      if (session.category_id === category.id && session.start_time >= start && session.start_time < end) {
+        const sessionEnd = session.end_time ?? now
+        total += sessionEnd - session.start_time
       }
     }
     return total
   }
+
+  function getTodayTotal(category) {
+    return getTotalForDay(category, todayKey())
+  }
+
   
   function handleTap(category) {
     const running = getRunningSession(category)
@@ -116,9 +130,13 @@ function App() {
   }
 
   // plan minutes for each category
-  function getPlannedMinutes(category) {
-    const plan = plans.find((p) => p.category_id === category.id && p.date === todayKey())
+  function getPlannedMinutesForDay(category, dayKey) {
+    const plan = plans.find((p) => p.category_id === category.id && p.date === dayKey)
     return plan ? plan.expected_minutes : 0
+  }
+
+  function getPlannedMinutes(category) {
+    return getPlannedMinutesForDay(category, todayKey())
   }
 
   function setPlannedMinutes(category, minutes) {
@@ -150,6 +168,12 @@ function App() {
     if (planned === 0) return 0
     const plannedMs = planned*60000
     return Math.min(1, getTodayTotal(category) / plannedMs)
+  }
+
+  function getFillForDay(category, dayKey) {
+    const planned = getPlannedMinutesForDay(category, dayKey)
+    if (planned === 0) return 0
+    return Math.min(1, getTotalForDay(category, dayKey) / (planned * 60000))
   }
 
   function getSweetClass(category) {
